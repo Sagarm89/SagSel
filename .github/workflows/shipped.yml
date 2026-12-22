@@ -1,0 +1,19 @@
+name: Shipped
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  shipped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: Shipped needs the previous tag
+      - name: Send release scope to Shipped
+        env:
+          SHIPPED_URL: ${{ secrets.SHIPPED_URL }}
+          SHIPPED_SECRET: ${{ secrets.SHIPPED_SECRET }}
+        run: |
+          curl -fsSL -o shipped-push.sh https://raw.githubusercontent.com/shippedapp/shipped-push/v1.0.0/shipped-push.sh
+          echo "75fa0e6371d9ac432d04538d3cfe25b20f48ed8c35db77beb1ccba6786850ca1  shipped-push.sh" | sha256sum -c -
+          bash shipped-push.sh --component 'demo' --tag-glob 'v*'
